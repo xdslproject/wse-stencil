@@ -47,23 +47,27 @@ param southDataFin: local_task_id = @get_local_task_id(19);
 param eastWestCtrlFin:  local_task_id = @get_local_task_id(20);
 param northSouthCtrlFin: local_task_id = @get_local_task_id(24);
 
+const directions = @import_module("<directions>");
+
 var numChunks: i16;
 param chunkSize: i16;
 
-const neighbours = if (@is_arch("wse2")) pattern else (pattern-1);
+const neighbours = pattern - 1;
 var buffer = @zeros([directionCount, neighbours, chunkSize]f32);
 const dummy = @zeros([1]f32);
 
 param pattern: i16;
 
-param eastRoute: comptime_struct;
-param westRoute: comptime_struct;
-param southRoute: comptime_struct;
-param northRoute: comptime_struct;
+param eastRoute;
+param westRoute;
+param southRoute;
+param northRoute;
+
 param eastPatternId: i16;
 param westPatternId: i16;
 param southPatternId: i16;
 param northPatternId: i16;
+
 param eastSenderCount: i16;
 param westSenderCount: i16;
 param southSenderCount: i16;
@@ -272,11 +276,7 @@ fn startExchange() void {
 }
 
 fn getPermutedIdx(patternId: i16, idx: i16) i16 {
-  if (@is_arch("wse2")) {
-    return patternId - idx + (if (patternId < idx) @as(i16, pattern) else 0);
-  } else {
-    return patternId - idx + (if (patternId <= idx) @as(i16, pattern-2) else -1);
-  }
+  return patternId - idx + (if (patternId <= idx) @as(i16, pattern-2) else -1);
 }
 
 // ****************************************************** //
@@ -388,15 +388,111 @@ fn getRecvBufDsdByNeighbor(dir: direction, neighbor: i16) mem1d_dsd {
 }
 
 
+// Route + switch configuration of one channel.
+fn configureChannel(comptime chan: color, comptime dir: direction, comptime isFirst: bool,
+                    comptime isLast: bool, comptime notNeedsPos3: bool, comptime switchPos: u16) void {
+  const back = directions.flip(dir);
+  if (isFirst) {
+    // The first PE only sends, never receives.
+    @set_local_color_config(chan, .{
+      .routes = .{ .rx = .{ RAMP }, .tx = .{ dir } },
+      .switches = .{
+        .pos1 = .{ .tx = RAMP },
+        .ring_mode = true,
+        .pop_mode = .{ .always_pop = true },
+      },
+    });
+  } else if (pattern == 2) {
+    // twoPatternRoute
+    if (isLast) {
+      @set_local_color_config(chan, .{
+        .routes = .{ .rx = .{ RAMP }, .tx = .{ } },
+        .switches = .{
+          .pos1 = .{ .tx = RAMP },
+          .pos2 = .{ .rx = back },
+          .ring_mode = true,
+          .current_switch_pos = switchPos,
+          .pop_mode = .{ .always_pop = true },
+        },
+      });
+    } else {
+      @set_local_color_config(chan, .{
+        .routes = .{ .rx = .{ RAMP }, .tx = .{ dir } },
+        .switches = .{
+          .pos1 = .{ .tx = RAMP },
+          .pos2 = .{ .rx = back },
+          .ring_mode = true,
+          .current_switch_pos = switchPos,
+          .pop_mode = .{ .always_pop = true },
+        },
+      });
+    }
+  } else if (notNeedsPos3) {
+    // genericRoute, base route (first `pattern - 1` PEs always forward)
+    if (isLast) {
+      @set_local_color_config(chan, .{
+        .routes = .{ .rx = .{ back }, .tx = .{ RAMP } },
+        .switches = .{
+          .pos1 = .{ .rx = RAMP, .tx = dir },
+          .pos2 = .{ .tx = RAMP },
+          .ring_mode = true,
+          .pop_mode = .{ .always_pop = true },
+        },
+      });
+    } else {
+      @set_local_color_config(chan, .{
+        .routes = .{ .rx = .{ back }, .tx = .{ dir, RAMP } },
+        .switches = .{
+          .pos1 = .{ .rx = RAMP, .tx = dir },
+          .pos2 = .{ .tx = RAMP },
+          .ring_mode = true,
+          .pop_mode = .{ .always_pop = true },
+        },
+      });
+    }
+  } else {
+    // genericRoute, pos3 route
+    if (isLast) {
+      @set_local_color_config(chan, .{
+        .routes = .{ .rx = .{ back }, .tx = .{ RAMP } },
+        .switches = .{
+          .pos1 = .{ .rx = RAMP, .tx = .{} },
+          .pos2 = .{ .tx = RAMP },
+          .pos3 = .{ .rx = back },
+          .ring_mode = true,
+          .current_switch_pos = switchPos,
+          .pop_mode = .{ .always_pop = true },
+        },
+      });
+    } else {
+      @set_local_color_config(chan, .{
+        .routes = .{ .rx = .{ back }, .tx = .{ dir, RAMP } },
+        .switches = .{
+          .pos1 = .{ .rx = RAMP, .tx = dir },
+          .pos2 = .{ .tx = RAMP },
+          .pos3 = .{ .rx = back },
+          .ring_mode = true,
+          .current_switch_pos = switchPos,
+          .pop_mode = .{ .always_pop = true },
+        },
+      });
+    }
+  }
+}
+
 comptime {
   @bind_local_task(eastWestFinTask, eastWestFin);
   @bind_local_task(northSouthFinTask, northSouthFin);
   @bind_local_task(eastWestCtrlFinTask, eastWestCtrlFin);
   @bind_local_task(northSouthCtrlFinTask, northSouthCtrlFin);
-  @set_local_color_config(eastChannel, eastRoute);
-  @set_local_color_config(westChannel, westRoute);
-  @set_local_color_config(southChannel, southRoute);
-  @set_local_color_config(northChannel, northRoute);
+  configureChannel(eastChannel, EAST, eastRoute.first, eastRoute.last,
+                   eastRoute.notNeedsPos3, eastRoute.switchPos);
+  configureChannel(westChannel, WEST, westRoute.first, westRoute.last,
+                   westRoute.notNeedsPos3, westRoute.switchPos);
+  configureChannel(southChannel, SOUTH, southRoute.first, southRoute.last,
+                   southRoute.notNeedsPos3, southRoute.switchPos);
+  configureChannel(northChannel, NORTH, northRoute.first, northRoute.last,
+                   northRoute.notNeedsPos3, northRoute.switchPos);
   @block(eastWestFin);
   @block(northSouthFin);
   @block(eastWestCtrlFin);

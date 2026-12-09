@@ -105,8 +105,8 @@ smoke-test-profile(){
     iter_count=${iter_count:-10}
     halo=${halo:-2}
 
-    xdim=${xdim:-8}
-    ydim=${ydim:-8}
+    xdim=${xdim:-4}
+    ydim=${ydim:-4}
     zdim=${zdim:-12}
 
     fn_name=${fn_name:-$(get-fn-name)}
@@ -114,7 +114,7 @@ smoke-test-profile(){
 }
 
 uvbke-small-profile(){
-    halo=${hello:-2}
+    halo=${halo:-2}
     xdim=${xdim:-100}
     ydim=${ydim:-100}
     zdim=${zdim:-600}
@@ -124,9 +124,20 @@ uvbke-small-profile(){
     fn_name=${fn_name:-$(get-fn-name)}
     layout_file=$(get-layout-name)
 }
+uvbke-extrasmall-profile(){
+    halo=${halo:-2}
+    xdim=${xdim:-4}
+    ydim=${ydim:-4}
+    zdim=${zdim:-16}
+
+    buf_names="arg0 arg1 arg2 arg3 arg4 arg5"
+
+    fn_name=${fn_name:-$(get-fn-name)}
+    layout_file=$(get-layout-name)
+}
 
 uvbke-medium-profile(){
-    halo=${hello:-2}
+    halo=${halo:-2}
     xdim=${xdim:-500}
     ydim=${ydim:-500}
     zdim=${zdim:-600}
@@ -138,7 +149,7 @@ uvbke-medium-profile(){
 }
 
 uvbke-large-profile(){
-    halo=${hello:-2}
+    halo=${halo:-2}
     xdim=${xdim:-750}
     ydim=${ydim:-994}
     zdim=${zdim:-600}
@@ -156,6 +167,17 @@ loop-kernel-small-profile(){
     xdim=${xdim:-100}
     ydim=${ydim:-100}
     zdim=${zdim:-900}
+
+    fn_name=${fn_name:-$(get-fn-name)}
+    layout_file=$(get-layout-name)
+}
+loop-kernel-extrasmall-profile(){
+    iter_count=${iter_count:-2}
+    halo=${halo:-2}
+
+    xdim=${xdim:-4}
+    ydim=${ydim:-4}
+    zdim=${zdim:-12}
 
     fn_name=${fn_name:-$(get-fn-name)}
     layout_file=$(get-layout-name)
@@ -195,6 +217,16 @@ diffusion-small-profile() {
     fn_name=${fn_name:-$(get-fn-name)}
     layout_file=$(get-layout-name)
 }
+diffusion-extrasmall-profile() {
+    halo=${halo:-4}
+    xdim=${xdim:-5}
+    ydim=${ydim:-5}
+    zdim=${zdim:-20}
+    buf_names="u_vec0 u_vec1"
+
+    fn_name=${fn_name:-$(get-fn-name)}
+    layout_file=$(get-layout-name)
+}
 
 diffusion-medium-profile() {
     halo=${halo:-4}
@@ -228,6 +260,15 @@ acoustic-small-profile() {
     fn_name=${fn_name:-$(get-fn-name)}
     layout_file=$(get-layout-name)
 }
+acoustic-extrasmall-profile() {
+    halo=${halo:-4}
+    xdim=${xdim:-5}
+    ydim=${ydim:-5}
+    zdim=${zdim:-20}
+    buf_names="u_vec0 u_vec1 u_vec2"
+    fn_name=${fn_name:-$(get-fn-name)}
+    layout_file=$(get-layout-name)
+}
 
 acoustic-medium-profile() {
     halo=${halo:-4}
@@ -256,6 +297,16 @@ acoustic-large-profile() {
     zdim=${zdim:-450}
 
     iter_count=${iter_count:-100000}
+    fn_name=${fn_name:-$(get-fn-name)}
+    layout_file=$(get-layout-name)
+}
+25-point-stencil-extrasmall-profile() {
+    halo=${halo:-8}
+    xdim=${xdim:-9}
+    ydim=${ydim:-9}
+    zdim=${zdim:-20}
+
+    iter_count=${iter_count:-2}
     fn_name=${fn_name:-$(get-fn-name)}
     layout_file=$(get-layout-name)
 }
@@ -304,10 +355,10 @@ comp_python=$(command -v python >/dev/null && echo "python" || echo "python3")
 
 if [ -z "$RUNNING_ON_HARDWARE_" ]; then
     echo "driver.sh: running in simulator"
-    # "+5" for infrastructure of memcpy
-    FABRIC_DIMS_X=$(( xdim + halo + 5 ))
-    FABRIC_DIMS_Y=$(( ydim + halo + 2 ))
-    python=cs_python
+    # memcpy infrastructure needs 4 cols W + 3 cols E, 1 row N + 1 row S
+    FABRIC_DIMS_X=$(( xdim + 7 ))
+    FABRIC_DIMS_Y=$(( ydim + 2 ))
+    python="timeout -k 5 ${sim_timeout:-1800} cs_python"
     name="--name out"
     cslc_exta_args="--width-west-buf=0 --width-east-buf=0"
 else

@@ -3,7 +3,11 @@
 
 ## Setup
 
-Install all requirements and ensure that `mlir-opt` and `cslc` are in `PATH`
+Requirements: 
+* Cerebras SDK 2.10.1 (`cslc` and `cs_python` in `PATH`)
+* `mlir-opt` from LLVM 22 in `PATH`
+* xDSL at commit `c5dd18b9` (after 0.78.0, not yet released; adds the
+  `csl-drop-concat-struct` pass), installed by `requirements.txt`
 
 ```sh
 python -m venv venv
@@ -59,6 +63,9 @@ stop.
 Profiles for each program are defined within `driver.sh`. They come in the form
 of `*-profile` functions. All `.mlir` files in this repository already have
 associated profiles.
+
+The `*-extrasmall` variants are sized for the simulator, the rest are meant for
+hardware.
 
 The following variables for each profile can be manually specified when running
 `drver.sh` using environment variables. 

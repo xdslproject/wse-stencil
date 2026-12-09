@@ -29,12 +29,23 @@ fprint("Starting run.py")
 try:
     from cerebras.appliance.pb.sdk.sdk_common_pb2 import MemcpyDataType, MemcpyOrder  # type: ignore
     from cerebras.sdk.client import SdkRuntime  # type: ignore
+
+    def runtime_platform_kwargs(is_sim: bool) -> dict:
+        # Appliance client still selects sim vs. system with `simulator=`
+        return {"simulator": is_sim}
+
 except ModuleNotFoundError:
     from cerebras.sdk.runtime.sdkruntimepybind import (  # type: ignore
         SdkRuntime,
         MemcpyDataType,
         MemcpyOrder,
+        get_simulator,
     )
+
+    def runtime_platform_kwargs(is_sim: bool) -> dict:
+        # In SDK 2.10 `SdkRuntime` takes `platform: SdkExecutionPlatform`.
+        assert is_sim, "local SdkRuntime only supports the simulator in this script"
+        return {"platform": get_simulator()}
 
 fprint("imports OK")
 
@@ -307,7 +318,7 @@ def main(is_sim: bool):
         runner = SdkRuntime(
             read_artifact_path(args.name, args.json_file),
             suppress_simfab_trace=not args.debug,
-            simulator=is_sim,
+            **runtime_platform_kwargs(is_sim),
         )
     if not is_sim:
         with timer("start"):

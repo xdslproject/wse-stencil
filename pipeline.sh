@@ -62,6 +62,7 @@ pipeline+=("canonicalize")
 pipeline+=("memref-to-dsd")
 pipeline+=("cse")
 pipeline+=("lower-csl-wrapper")
+pipeline+=("csl-drop-concat-struct")
 pipeline+=("cse")
 pipeline+=("canonicalize")
 P="$(IFS=, ; echo "${pipeline[*]}")"

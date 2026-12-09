@@ -9,7 +9,7 @@ builtin.module {
     ) {
       %0 = "stencil.load"(%fi) : (!stencil.field<[-4,#x_dim_pad]x[-4,#y_dim_pad]x[-4,#z_dim_pad]xf32>) -> !stencil.temp<?x?x?xf32>
       %1 = "stencil.apply"(%0) <{"operandSegmentSizes" = array<i32: 1, 0>}> ({
-      ^0(%2 : !stencil.temp<?x?x?xf32>):
+      ^bb0(%2 : !stencil.temp<?x?x?xf32>):
         %3 = arith.constant 0.04 : f32
 
         %4 = "stencil.access"(%2) {"offset" = #stencil.index<[-1, 0, 0]>} : (!stencil.temp<?x?x?xf32>) -> f32

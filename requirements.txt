@@ -1,4 +1,1 @@
-immutabledict==4.2.1
-ordered-set==4.1.0
-typing_extensions==4.15.0
-xdsl==0.35
+xdsl @ git+https://github.com/xdslproject/xdsl.git@c5dd18b923ed309fbdd93c8803a324a9eec831e0
