@@ -11,3 +11,4 @@ sim.log
 log_times*
 run_result*
 out/
+.envrc
