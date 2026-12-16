@@ -104,6 +104,13 @@ parser.add_argument(
     help="list of buffer names",
 )
 parser.add_argument(
+    "--seed",
+    type=int,
+    default=0,
+    required=False,
+    help="RNG seed for the input data",
+)
+parser.add_argument(
     "--wse",
     type=int,
     default=2,
@@ -186,12 +193,12 @@ def read_time_bufs(runner: SdkRuntime, time_buf_name) -> Tuple[List[int], List[f
     return times, cycles
 
 
-def mkgrid():
-    return np.arange(1, XDIM * YDIM * ZDIM + 1, dtype=np.float32) % 1000
+def mkgrids():
+    rng = np.random.default_rng(args.seed)
+    return rng.uniform(-1, 1, (len(BUF_NAMES), XDIM * YDIM * ZDIM)).astype(np.float32)
 
 
 def get_buf_syms(runner: SdkRuntime):
-    assert len(BUF_NAMES) >= 2
     return [runner.get_id(name) for name in BUF_NAMES]
 
 
@@ -311,8 +318,8 @@ def main(is_sim: bool):
     fprint(
         f"{XDIM = }, {YDIM = }, {ZDIM = }; name = {args.name}, {is_sim = }, buffer names = {BUF_NAMES}"
     )
-    with timer("mkgrid"):
-        grid = mkgrid()
+    with timer("mkgrids"):
+        grids = mkgrids()
 
     with timer("construct SDK"):
         runner = SdkRuntime(
@@ -331,8 +338,8 @@ def main(is_sim: bool):
         fprint("Constructed" + (" " if is_sim else " and started ") + "runner")
         with timer("get IDs"):
             time_buf_name = runner.get_id("timers")
-            *inp_bufs, out_buf = get_buf_syms(runner)
-            assert all(name is not None for name in inp_bufs) and out_buf is not None
+            buf_syms = get_buf_syms(runner)
+            assert all(sym is not None for sym in buf_syms)
         fprint("Got symbols")
 
         if is_sim:
@@ -343,7 +350,7 @@ def main(is_sim: bool):
 
         with timer("main compute") as host_time:
             with timer("send data"):
-                for buf_sym in (*inp_bufs, out_buf):
+                for buf_sym, grid in zip(buf_syms, grids):
                     send_data(runner, buf_sym, grid)
             fprint("sent data")
 
@@ -352,10 +359,13 @@ def main(is_sim: bool):
 
             fprint("Compute done")
             with timer("create zeros"):
-                z_1d = np.zeros(XDIM * YDIM * ZDIM, np.float32)
+                results = np.zeros_like(grids)
 
             with timer("receive data"):
-                recv_data(runner, z_1d, out_buf)
+                # read back every buffer: which one holds the result depends
+                # on the kernel (e.g. loop-kernel w/ even iter_count -> `a`)
+                for buf_sym, res in zip(buf_syms, results):
+                    recv_data(runner, res, buf_sym)
                 times, cycles = read_time_bufs(runner, time_buf_name)
             fprint("Received data")
     finally:
@@ -367,16 +377,20 @@ def main(is_sim: bool):
 
 
     fprint("Runner stopped")
-    z_1d = z_1d.reshape([YDIM, XDIM, ZDIM]).transpose(1, 0, 2).ravel()
-
     with timer("getting stats"):
-        sum = np.sum(z_1d)
-        min = np.min(z_1d)
-        max = np.max(z_1d)
-        nans = np.count_nonzero(np.isnan(z_1d))
-        posinfs = np.count_nonzero(np.isposinf(z_1d))
-        neginfs = np.count_nonzero(np.isneginf(z_1d))
-        std = np.std(z_1d)
+        buf_stats = {
+            name: {
+                "sum": np.sum(res),
+                "min": np.min(res),
+                "max": np.max(res),
+                "std": np.std(res),
+                "nans": np.count_nonzero(np.isnan(res)),
+                "posinfs": np.count_nonzero(np.isposinf(res)),
+                "neginfs": np.count_nonzero(np.isneginf(res)),
+                "changed": np.count_nonzero(res != grid),
+            }
+            for name, res, grid in zip(BUF_NAMES, results, grids)
+        }
 
         time_mean = np.mean(times)
         time_median = np.median(times)
@@ -393,13 +407,10 @@ def main(is_sim: bool):
     with timer("write out data"):
         with open(args.out, "w") as out, np.printoptions(threshold=0x7FFFFFFFFFFFFFFF):
             fprint(f"xdsl-ver = {args.xdsl_ver}", file=out)
-            fprint(f"{sum = }", file=out)
-            fprint(f"{min = }", file=out)
-            fprint(f"{max = }", file=out)
-            fprint(f"{std = }", file=out)
-            fprint(f"{nans = }", file=out)
-            fprint(f"{posinfs = }", file=out)
-            fprint(f"{neginfs = }", file=out)
+            fprint(f"seed = {args.seed}", file=out)
+            for name, stats in buf_stats.items():
+                for stat, val in stats.items():
+                    fprint(f"{name}.{stat} = {val}", file=out)
 
             fprint(f"{time_mean = }", file=out)
             fprint(f"{time_median = }", file=out)
