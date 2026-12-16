@@ -1,13 +1,13 @@
 builtin.module {
-  func.func @diffusion_medium(%u_vec0 : !stencil.field<[-4,500]x[-4,500]x[-4,704]xf32>, %u_vec1 : !stencil.field<[-4,500]x[-4,500]x[-4,704]xf32>, %timers : !llvm.ptr) {
+  func.func @diffusion_medium(%u_vec0 : !stencil.field<[-2,#x_dim_pad]x[-2,#y_dim_pad]x[-2,#z_dim_pad]xf32>, %u_vec1 : !stencil.field<[-2,#x_dim_pad]x[-2,#y_dim_pad]x[-2,#z_dim_pad]xf32>, %timers : !llvm.ptr) {
     %0 = func.call @timer_start() : () -> f64
     %time_m = arith.constant 0 : index
     %time_M = arith.constant 100000 : index
     %1 = arith.constant 1 : index
     %2 = arith.addi %time_M, %1 : index
     %step = arith.constant 1 : index
-    %3, %4 = scf.for %time = %time_m to %2 step %step iter_args(%u_t0 = %u_vec0, %u_t1 = %u_vec1) -> (!stencil.field<[-4,500]x[-4,500]x[-4,704]xf32>, !stencil.field<[-4,500]x[-4,500]x[-4,704]xf32>) {
-      %u_t0_temp = stencil.load %u_t0 : !stencil.field<[-4,500]x[-4,500]x[-4,704]xf32> -> !stencil.temp<?x?x?xf32>
+    %3, %4 = scf.for %time = %time_m to %2 step %step iter_args(%u_t0 = %u_vec0, %u_t1 = %u_vec1) -> (!stencil.field<[-2,#x_dim_pad]x[-2,#y_dim_pad]x[-2,#z_dim_pad]xf32>, !stencil.field<[-2,#x_dim_pad]x[-2,#y_dim_pad]x[-2,#z_dim_pad]xf32>) {
+      %u_t0_temp = stencil.load %u_t0 : !stencil.field<[-2,#x_dim_pad]x[-2,#y_dim_pad]x[-2,#z_dim_pad]xf32> -> !stencil.temp<?x?x?xf32>
       %u_t1_temp = stencil.apply(%u_t0_blk = %u_t0_temp : !stencil.temp<?x?x?xf32>) -> (!stencil.temp<?x?x?xf32>) {
         %dt = arith.constant 1.297478e-08 : f32
         %5 = arith.constant -1 : i64
@@ -140,9 +140,9 @@ builtin.module {
         %115 = arith.mulf %114, %dt_1 : f32
         stencil.return %115 : f32
       }
-      stencil.store %u_t1_temp to %u_t1(<[0, 0, 0], [496, 496, 700]>) : !stencil.temp<?x?x?xf32> to !stencil.field<[-4,500]x[-4,500]x[-4,704]xf32>
-      %u_t1_temp_1 = stencil.load %u_t1 : !stencil.field<[-4,500]x[-4,500]x[-4,704]xf32> -> !stencil.temp<?x?x?xf32>
-      scf.yield %u_t1, %u_t0 : !stencil.field<[-4,500]x[-4,500]x[-4,704]xf32>, !stencil.field<[-4,500]x[-4,500]x[-4,704]xf32>
+      stencil.store %u_t1_temp to %u_t1(<[0, 0, 0], [#x_dim, #y_dim, #z_dim]>) : !stencil.temp<?x?x?xf32> to !stencil.field<[-2,#x_dim_pad]x[-2,#y_dim_pad]x[-2,#z_dim_pad]xf32>
+      %u_t1_temp_1 = stencil.load %u_t1 : !stencil.field<[-2,#x_dim_pad]x[-2,#y_dim_pad]x[-2,#z_dim_pad]xf32> -> !stencil.temp<?x?x?xf32>
+      scf.yield %u_t1, %u_t0 : !stencil.field<[-2,#x_dim_pad]x[-2,#y_dim_pad]x[-2,#z_dim_pad]xf32>, !stencil.field<[-2,#x_dim_pad]x[-2,#y_dim_pad]x[-2,#z_dim_pad]xf32>
     }
     %5 = func.call @timer_end(%0) : (f64) -> f64
     "llvm.store"(%5, %timers) <{"ordering" = 0 : i64}> : (f64, !llvm.ptr) -> ()

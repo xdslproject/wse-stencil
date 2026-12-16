@@ -381,6 +381,8 @@ fi
 
 if [ -z "$skip_xdsl" ]; then
     [ -z "$dir" ] && DIRVER_=1 ./runall "$profile".mlir "$halo" "$xdim" "$ydim" "$zdim" "${iter_count:-1}" "$layout_file" "$xdsl_ver" "$target" "$num_chunks"
+    # shellcheck disable=SC2086 # buf_names needs to expand
+    [ "$target" = cpu ] || ./check-buf-sizes.sh "$fn_name.csl" "$zdim" $buf_names
 fi
 
 [ -z "$RUNNING_ON_HARDWARE_" ] && sim="-(SIM)" || sim=

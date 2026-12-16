@@ -1,16 +1,16 @@
 builtin.module {
-  func.func @uvbke_small(%arg0: !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32>, %arg1: !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32>, %arg2: !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32>, %arg3: !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32>, %arg4: !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32>, %arg5: !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32>) attributes {stencil.program} {
+  func.func @uvbke_small(%arg0: !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32>, %arg1: !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32>, %arg2: !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32>, %arg3: !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32>, %arg4: !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32>, %arg5: !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32>) attributes {stencil.program} {
 
-      %0 = stencil.cast %arg0 : !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32> -> !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32>
-      %1 = stencil.cast %arg1 : !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32> -> !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32>
-      %2 = stencil.cast %arg2 : !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32> -> !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32>
-      %3 = stencil.cast %arg3 : !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32> -> !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32>
-      %4 = stencil.cast %arg4 : !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32> -> !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32>
-      %5 = stencil.cast %arg5 : !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32> -> !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32>
-      %6 = stencil.load %0 : !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32> -> !stencil.temp<?x?x?xf32>
-      %7 = stencil.load %1 : !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32> -> !stencil.temp<?x?x?xf32>
-      %8 = stencil.load %2 : !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32> -> !stencil.temp<?x?x?xf32>
-      %9 = stencil.load %3 : !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32> -> !stencil.temp<?x?x?xf32>
+      %0 = stencil.cast %arg0 : !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32> -> !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32>
+      %1 = stencil.cast %arg1 : !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32> -> !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32>
+      %2 = stencil.cast %arg2 : !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32> -> !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32>
+      %3 = stencil.cast %arg3 : !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32> -> !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32>
+      %4 = stencil.cast %arg4 : !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32> -> !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32>
+      %5 = stencil.cast %arg5 : !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32> -> !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32>
+      %6 = stencil.load %0 : !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32> -> !stencil.temp<?x?x?xf32>
+      %7 = stencil.load %1 : !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32> -> !stencil.temp<?x?x?xf32>
+      %8 = stencil.load %2 : !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32> -> !stencil.temp<?x?x?xf32>
+      %9 = stencil.load %3 : !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32> -> !stencil.temp<?x?x?xf32>
       %10 = stencil.apply (%arg6 = %6 : !stencil.temp<?x?x?xf32>, %arg7 = %7 : !stencil.temp<?x?x?xf32>, %arg8 = %8 : !stencil.temp<?x?x?xf32>, %arg9 = %9 : !stencil.temp<?x?x?xf32>) -> (!stencil.temp<?x?x?xf32>) {
         %cst = arith.constant 1.125000e+02 : f32
         %12 = stencil.access %arg7 [-1, 0, 0] : !stencil.temp<?x?x?xf32>
@@ -43,8 +43,8 @@ builtin.module {
         %23 = arith.mulf %22, %21 : f32
         stencil.return %23 : f32
       }
-      stencil.store %10 to %4(<[0, 0, 0], [98, 98, 598]>) : !stencil.temp<?x?x?xf32> to !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32>
-      stencil.store %11 to %5(<[0, 0, 0], [98, 98, 598]>) : !stencil.temp<?x?x?xf32> to !stencil.field<[-4,102]x[-4,102]x[-4,602]xf32>
+      stencil.store %10 to %4(<[0, 0, 0], [#x_dim, #y_dim, #z_dim]>) : !stencil.temp<?x?x?xf32> to !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32>
+      stencil.store %11 to %5(<[0, 0, 0], [#x_dim, #y_dim, #z_dim]>) : !stencil.temp<?x?x?xf32> to !stencil.field<[-1,#x_dim_pad]x[-1,#y_dim_pad]x[-1,#z_dim_pad]xf32>
     func.return
   }
 }
