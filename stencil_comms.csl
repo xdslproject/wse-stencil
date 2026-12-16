@@ -275,8 +275,12 @@ fn startExchange() void {
   startSending(0);
 }
 
+// Receive-buffer slot holding data from distance `idx` (1..pattern-1).
+// Inverse of the slot permutation in `oned_exch.setCoeffs`: slot s holds
+// distance ((patternId - s - 1) mod (pattern - 1)) + 1.
 fn getPermutedIdx(patternId: i16, idx: i16) i16 {
-  return patternId - idx + (if (patternId <= idx) @as(i16, pattern-2) else -1);
+  const m: i16 = pattern - 1;
+  return ((patternId - idx) % m + m) % m;
 }
 
 // ****************************************************** //
@@ -365,7 +369,7 @@ fn getRecvBufDsdByDir(dir: direction) mem4d_dsd {
 // note, that the `pattern` index is out of order
 // this function takes the following arguments:
 //   - dir                 a direction, one of EAST, WEST, SOUTH, NORTH
-//   - neighbor            a value from 0 (self) to pattern-1 (furthest point in the stencil)
+//   - neighbor            distance, from 1 (nearest) to pattern-1 (furthest point in the stencil)
 fn getRecvBufDsdByNeighbor(dir: direction, neighbor: i16) mem1d_dsd {
   const dummyDsd = @get_dsd(mem1d_dsd, .{
     .tensor_access = |i|{chunkSize} -> dummy[i]
