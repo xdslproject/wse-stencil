@@ -3,10 +3,10 @@
 
 ## Setup
 
-Requirements: 
+Requirements:
 * Cerebras SDK 2.10.1 (`cslc` and `cs_python` in `PATH`)
 * `mlir-opt` from LLVM 22 in `PATH`
-* xDSL at commit `c5dd18b9` (after 0.78.0, not yet released; adds the
+* xDSL at a pinned commit (after 0.78.0, not yet released; adds the
   `csl-drop-concat-struct` pass), installed by `requirements.txt`
 
 ```sh
@@ -68,7 +68,7 @@ The `*-extrasmall` variants are sized for the simulator, the rest are meant for
 hardware.
 
 The following variables for each profile can be manually specified when running
-`drver.sh` using environment variables. 
+`drver.sh` using environment variables.
 
 
 | Variable        | Meaning                                                                                  |
