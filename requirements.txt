@@ -1,2 +1,2 @@
-xdsl @ git+https://github.com/dk949/xdsl.git@349c8f0ab05f48e1fe47c4c4450cb96dd161bafd
+xdsl @ git+https://github.com/dk949/xdsl.git@d11e28912f3a5f4d7887cb6d8617dcc2568aac9e
 numpy
